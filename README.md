@@ -20,11 +20,13 @@ Edit the link destination, title, and short preview, then fill in the adjacent `
 
 The ground is divided evenly between projects. Check that the curved labels still fit after adding one.
 
+Opening a project turns the planet and zooms in on its plot. Each one has its own address based on `data-figure`, such as `/#circles`, so those names should be unique.
+
 The printable résumé is in `resume.html`.
 
 ## Logos
 
-`waymo.svg` is that app's own icon, `circles.svg` is the Circles logo on a dark backdrop, and `github.svg` is GitHub's mark. `cerberus.svg` and `reel-explainer.svg` are custom portfolio illustrations. Replace the files to update them.
+`waymo.svg` is that app's own icon, `circles.svg` is the Circles logo on a dark backdrop, and `github.svg` is GitHub's mark. `cerberus.svg` is a vector adaptation of the Cerberus logo shared by the planet, preview, and project list. `reel-explainer.svg` is a custom portfolio illustration. Replace the files to update them.
 
 ## Credits
 

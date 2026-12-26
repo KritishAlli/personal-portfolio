@@ -17,17 +17,17 @@
 </head>
 <body>
 
-<canvas id="sky" aria-hidden="true"></canvas>
+<div id="backdrop" aria-hidden="true"><canvas id="sky"></canvas></div>
 
 <header>
   <h1>kritish.dev</h1>
   <p>Hi, I’m <b>Kritish</b>. I study computer science at UCLA and build maps, bots, and interactive tools.</p>
   <nav aria-label="Contact and profiles">
-    <a href="mailto:kritish@outlook.com">Email</a>
-    <a href="https://www.linkedin.com/in/kritish-alli/">LinkedIn</a>
-    <a href="https://github.com/KritishAlli">GitHub</a>
+    <a href="mailto:kritish@outlook.com"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m3 7 9 6 9-6"/></svg>Email</a>
+    <a href="https://www.linkedin.com/in/kritish-alli/"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="4"/><path d="M7 10v7m0-11v.5m4 10.5v-7m0 3a3 3 0 0 1 6 0v4" stroke-width="2.2"/></svg>LinkedIn</a>
+    <a href="https://github.com/KritishAlli"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>GitHub</a>
   </nav>
-  <button hidden id="browse" aria-haspopup="dialog"><span aria-hidden="true">☰</span> Project list</button>
+  <button hidden id="browse" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M3 6h1m-1 6h1m-1 6h1" stroke-width="2.2"/></svg>Project list</button>
 </header>
 
 <main>
@@ -37,32 +37,32 @@
          data-logo appears in the core, and data-figure picks what stands there (see planet.js). -->
     <ul id="projects">
       <li>
+        <a href="https://circles.kritish.dev" data-figure="circles" data-logo="logos/circles.svg" data-label="Circles">
+          <strong>Circles</strong>
+          <span>Visualize your friendships as a web, and how they've changed over time.</span>
+        </a>
+        <template><p class="stack">React&nbsp;· TypeScript&nbsp;· Vite&nbsp;· SQLite in the browser</p><p>I built a relationship web from your texting history. Import chats from Messages, WhatsApp, or a CSV to see who you’re in touch with, who’s drifting, and which friends share group chats. Your messages are read in your browser, and there’s demo data if you just want to look around.</p></template>
+      </li>
+      <li>
         <a href="https://www.waymofares.org/" data-figure="waymo" data-logo="logos/waymo.svg" data-label="Waymo Fares">
           <strong>Waymo Fare Calculator</strong>
           <span>Check coverage and estimate a robotaxi fare.</span>
         </a>
-        <template><p class="stack">React · Mapbox GL · Express · MongoDB</p><p>I drew service areas from custom map data and built an API to check addresses against their boundaries. You can also pick two points to estimate a ride. This is an unofficial tool.</p></template>
-      </li>
-      <li>
-        <a href="https://circles.kritish.dev" data-figure="circles" data-logo="logos/circles.svg" data-label="Circles">
-          <strong>Circles</strong>
-          <span>See your friendships as a web, and who to text next.</span>
-        </a>
-        <template><p class="stack">React · TypeScript · Vite · SQLite in the browser</p><p>I built a relationship web from your texting history. Import chats from Messages, WhatsApp, or a CSV to see who you’re in touch with, who’s drifting, and which friends share group chats. Your messages are read in your browser, and there’s demo data if you just want to look around.</p></template>
+        <template><p class="stack">React&nbsp;· Mapbox GL&nbsp;· Express&nbsp;· MongoDB</p><p>I drew service areas from custom map data and built an API to check addresses against their boundaries. You can also pick two points to estimate a ride. This is an unofficial tool.</p></template>
       </li>
       <li>
         <a href="https://github.com/KritishAlli/cerberus-mcp-firewall" data-figure="cerberus" data-logo="logos/cerberus.svg" data-label="Cerberus">
           <strong>Cerberus</strong>
           <span>A firewall for AI coding agents.</span>
         </a>
-        <template><p class="stack">TypeScript · Node.js · Docker · Vitest</p><p>At Cal Hacks 13.0, my team built a firewall for AI coding agents. I built a gateway that checks tool calls and stages edits in an isolated copy of the project. Only approved changes reach your files.</p></template>
+        <template><p class="stack">TypeScript&nbsp;· Node.js&nbsp;· Docker&nbsp;· Vitest</p><p>At Cal Hacks 13.0, my team built a firewall for AI coding agents. I built a gateway that checks tool calls and stages edits in an isolated copy of the project. Only approved changes reach your files.</p></template>
       </li>
       <li>
         <a href="https://github.com/KritishAlli/reel-explainer-bot" data-figure="reel" data-logo="logos/reel-explainer.svg" data-label="Reel Explainer">
           <strong>Reel Explainer Bot</strong>
           <span>Send a Reel by DM to get the joke explained.</span>
         </a>
-        <template><p class="stack">JavaScript · FFmpeg · Claude · Instagram API</p><p>I built a bot that samples frames from a Reel, asks Claude about the visual references, and replies in the same Instagram conversation. It can miss jokes that depend on audio.</p></template>
+        <template><p class="stack">JavaScript&nbsp;· FFmpeg&nbsp;· Claude&nbsp;· Instagram API</p><p>I built a bot that samples frames from a Reel, asks Claude about the visual references, and replies in the same Instagram conversation. It can miss jokes that depend on audio.</p></template>
       </li>
       <li>
         <a href="https://github.com/KritishAlli?tab=repositories" data-figure="more" data-logo="logos/github.svg" data-label="Everything else">
@@ -77,13 +77,16 @@
       <span class="text"><strong></strong><span></span><em>View project →</em></span>
     </button>
   </div>
-  <p id="hint" hidden><span>Drag to spin · Hover to preview · Click for details</span><span>Swipe to spin · Tap a project to preview</span></p>
+  <p id="hint" hidden><span>Drag to spin <i>✦</i> Hover to preview <i>✦</i> Click for details</span><span>Swipe to spin <i>✦</i> Tap a project to preview</span></p>
 </main>
 
 <footer>
-  <button hidden id="build" aria-haspopup="dialog">How I built this planet</button>
-  <button type="button" id="motion" hidden>Pause motion</button>
+  <button hidden id="build" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>How I built this planet</button>
+  <button type="button" id="motion" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path class="pause" d="M8 6v12M16 6v12" stroke-width="3"/><path class="play" d="M7 5v14l12-7Z" fill="currentColor"/></svg><span>Pause motion</span></button>
 </footer>
+
+<!-- Filled in when you visit a project -->
+<section id="info" aria-labelledby="info-title" hidden><div></div></section>
 
 <dialog aria-labelledby="panel-title">
   <form method="dialog"><button aria-label="Close" autofocus>×</button></form>
@@ -91,9 +94,8 @@
   <div id="content"></div>
 </dialog>
 <template id="story">
-  <p class="stack">JavaScript · Canvas 2D · CSS</p>
-  <p>Each project starts as a link in an HTML list. I divide the circle into equal plots, draw a little figure for each one, and move the links with the planet so you can still Tab through them.</p>
-  <p>I paint the sky with layers of noise and thousands of short brushstrokes. I draw the grass, stone, and trees once, then reuse those images as the planet turns.</p>
+  <p class="stack">JavaScript&nbsp;· Canvas 2D&nbsp;· CSS</p>
+  <p>Each project starts as a link in an HTML list. I divide the circle into equal plots, attach an icon for each one, and move the links with the planet so you can still Tab through them.</p>
   <p>Try visiting every plot. Each one grows a little more forest the first time you explore it.</p>
   <p>The Earth level of <cite>Deepak Chopra’s Leela</cite> inspired the look.</p>
   <a href="planet.js">Read the JavaScript ↗</a>

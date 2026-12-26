@@ -128,33 +128,33 @@ function drawGrass(g, rand) {
   g.beginPath(); g.arc(0, 0, GROUND - .5, 0, TAU); g.stroke();
 }
 
-// Trees are drawn with their base at 0,0, growing up, with roots reaching down.
-function drawTree(g, rand) {
-  const branch = (x, y, a, len, width, depth, color, tips) => {
-    const x1 = x + Math.cos(a) * len, y1 = y + Math.sin(a) * len;
-    g.strokeStyle = color; g.lineWidth = width; g.lineCap = 'round';
-    g.beginPath(); g.moveTo(x, y);
-    g.quadraticCurveTo((x + x1) / 2 + (rand() - .5) * 2, (y + y1) / 2, x1, y1); g.stroke();
-    if (!depth) return tips && tips.push([x1, y1]);
-    for (const s of [-1, 1]) branch(x1, y1, a + s * mix(.25, .65, rand()), len * .76, width * .66, depth - 1, color, tips);
+// A single scalloped silhouette, with sweeping layers of sunlit foliage.
+const TREE_SIZE = 90;
+function drawTree(g, variant) {
+  const [width, height, shadow, green, light] = [
+    [1, 1, '#155137', '#459331', '#9bce40'],
+    [-.93, 1.05, '#114f3b', '#318943', '#80c54a'],
+    [1.06, .94, '#285b29', '#639e2c', '#b2d64c'],
+  ][variant];
+  g.scale(width, height);
+  const paint = (color, path) => {
+    g.fillStyle = color;
+    g.fill(new Path2D(path));
   };
-  for (const a of [.5, 1.2, 1.9, 2.6]) branch(0, -1, a, 6, 1.1, 2, '#8a5a24');
-  const tips = [];
-  branch(0, 2, -Math.PI / 2, 10, 2.3, 3, '#6d4a1c', tips);
-  tips.push([0, -24], [-5, -20], [5, -20], [0, -30], [-8, -25], [8, -25]);
-  const leaves = [];
-  for (const [x, y] of tips) for (let i = 0; i < 11; i++) {
-    const a = rand() * TAU, r = Math.sqrt(rand()) * 6.5;
-    leaves.push([x + Math.cos(a) * r, y + Math.sin(a) * r * .85]);
-  }
-  leaves.sort((a, b) => b[1] - a[1]);
-  leaves.forEach(([x, y], i) => {
-    const t = i / leaves.length;
-    g.fillStyle = '#1f6d12';
-    g.beginPath(); g.arc(x + .3, y + .6, 2, 0, TAU); g.fill();
-    g.fillStyle = `hsl(${mix(105, 82, t)} 78% ${mix(28, 50, t) + rand() * 8}%)`;
-    g.beginPath(); g.arc(x, y, 1.7, 0, TAU); g.fill();
-  });
+  paint(shadow, `M-2-13 Q-10-10-13-17 Q-20-19-15-26
+    Q-15-32-8-32 C-5-39 5-38 8-33 Q16-34 15-26
+    C21-21 16-15 11-15 Q8-10-2-13Z`);
+  paint(green, `M-16-20 Q-18-23-15-26 Q-15-32-8-32
+    C-5-39 5-38 8-33 Q16-34 15-26 Q19-23 16-19
+    Q13-23 8-20 Q2-16-3-21 Q-8-16-12-20 Q-14-21-16-20Z`);
+  paint(light, `M-15-26 Q-15-32-8-32 C-5-39 5-38 8-33
+    Q15-34 15-27 Q10-31 5-27 Q0-23-5-28 Q-11-23-15-26Z`);
+  paint('#daed77', 'M-7-32 Q-3-39 5-34 Q-1-35-7-32Z');
+
+  // The tapered trunk forks into the shaded underside of the canopy.
+  paint('#65371c', `M-5 1 Q-1-2-2-11 Q-2-14-10-19 Q-5-18-2-15
+    Q-2-19-4-23 Q0-20 0-13 Q6-16 9-21 Q8-16 1-11 Q0-2 5 1Z`);
+  paint('#bc7632', 'M-4 0 Q0-4-3-15 Q1-10-1 0Z');
 }
 
 const line = (g, points, close) => {
@@ -174,19 +174,8 @@ const FIGURES = {
     dot(g, -7, -2.2, 2.6); dot(g, 7, -2.2, 2.6);
     g.fillStyle = '#5fe0ff'; box(g, 9, -7.5, 2.5, 2, 1);
   },
-  cerberus(g) {
-    g.lineJoin = 'round'; g.strokeStyle = '#d9b3ff'; g.lineWidth = .7;
-    g.fillStyle = '#5a3399'; g.beginPath(); g.moveTo(-10, 0); g.quadraticCurveTo(-10, -11, 0, -12); g.quadraticCurveTo(10, -11, 10, 0); g.fill();
-    for (const [x, y, q, t] of [[-8.5, -12, .8, -.2], [8.5, -12, .8, .2], [0, -14, 1, 0]]) {
-      g.save(); g.translate(x, y); g.rotate(t); g.scale(q, q);
-      g.fillStyle = '#7f52c4';
-      line(g, [[-6, -9], [-2.4, -5], [2.4, -5], [6, -9], [5.6, 1], [2.6, 7], [-2.6, 7], [-5.6, 1]], true); g.fill(); g.stroke();
-      g.fillStyle = '#ffd23f';
-      line(g, [[-4.2, -1.6], [-1, 0], [-3, 1.4]], true); g.fill();
-      line(g, [[4.2, -1.6], [1, 0], [3, 1.4]], true); g.fill();
-      g.fillStyle = '#22103f'; dot(g, 0, 4.4, 1.2);
-      g.restore();
-    }
+  cerberus(g, logo) {
+    if (logo.complete && logo.naturalWidth) g.drawImage(logo, -12, -21.5, 24, 24);
   },
   circles(g) {
     // The app's yellow "You" flower, linked to two friends
@@ -224,26 +213,70 @@ const projects = [...document.querySelectorAll('#projects a')].map((link, i, all
   angle: i / all.length * TAU - TAU / 4,
   half: TAU / all.length / 2,
   label: link.dataset.label,
+  slug: link.dataset.figure,
   figure: FIGURES[link.dataset.figure] || FIGURES.more,
-  logo: Object.assign(new Image(), { src: link.dataset.logo }),
+  logo: Object.assign(new Image(), { onload: () => { dirty = true; }, src: link.dataset.logo }),
   growth: .3,
   target: .3,
   // Trees share the ground with the figure. at: position within the plot, start: growth at which it sprouts
   trees: [{ at: -.62, start: [.02, .4][i % 2], size: 1.05 }, { at: .62, start: [.45, .05][i % 2], size: .95 }, { at: 1, start: .72, size: .8 }],
 }));
-const planet = { angle: 0, spin: 0, open: 0, selected: null, dragging: false };
-let g, k, px, rock, grass, trees;
+// zoom runs from 0 (the whole planet) to 1 (standing on the focused project's plot)
+const planet = { angle: 0, spin: 0, open: 0, zoom: 0, selected: null, focus: null, dragging: false };
+const info = document.getElementById('info');
+const root = document.documentElement;
+const g = canvas.getContext('2d');
+let k, px, art, detail, wide = false, ratio = 1, goal = null, flight = null;
+
+// The art is painted once per size, then reused. The same seed gives the same planet at any size.
+function* paintArt(scale) {
+  const rand = rng(12), a = {};
+  a.rock = layer(HALF * 2, scale, c => { drawBlades(c, rand, 700, ['#3b3a17', '#55521f', '#2b2c12'], 3.5); drawRock(c, rand); drawCarving(c); });
+  yield;
+  a.grass = layer(HALF * 2, scale, c => drawGrass(c, rand));
+  yield;
+  a.trees = [0, 1, 2].map(variant => layer(TREE_SIZE, scale, c => drawTree(c, variant)));
+  return a;
+}
+const finish = steps => { let s; do s = steps.next(); while (!s.done); return s.value; };
+
+// A sharper copy for zooming in, painted in idle moments
+const idle = window.requestIdleCallback || (f => setTimeout(f, 200));
+function paintDetail(steps = paintArt(9)) {
+  idle(() => {
+    const s = steps.next();
+    if (s.done) { detail = s.value; dirty = true; } else paintDetail(steps);
+  });
+}
 
 function resizePlanet() {
-  const size = Math.min(2000, Math.round(canvas.clientWidth * Math.min(devicePixelRatio || 1, 2)));
-  if (!size || size === px) return;
-  px = canvas.width = canvas.height = size;
-  k = px / (HALF * 2);
-  g = canvas.getContext('2d');
-  const rand = rng(12);
-  rock = layer(HALF * 2, k, c => { drawBlades(c, rand, 700, ['#3b3a17', '#55521f', '#2b2c12'], 3.5); drawRock(c, rand); drawCarving(c); });
-  grass = layer(HALF * 2, k, c => drawGrass(c, rand));
-  trees = [0, 1, 2].map(() => layer(90, k, c => drawTree(c, rand)));
+  const size = Math.min(2000, Math.round(stage.clientWidth * Math.min(devicePixelRatio || 1, 2)));
+  if (size && size !== px) {
+    px = size;
+    k = px / (HALF * 2);
+    art = finish(paintArt(k));
+  }
+  fitCanvas();
+}
+
+// The canvas sits on the stage, and covers the window while zoomed
+function fitCanvas() {
+  const w = root.clientWidth, h = innerHeight;
+  ratio = Math.min(devicePixelRatio || 1, 2, Math.sqrt(6e6 / (w * h)));
+  canvas.classList.toggle('wide', wide);
+  const cw = wide ? Math.round(w * ratio) : px, ch = wide ? Math.round(h * ratio) : px;
+  if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
+  if (planet.focus) frameFocus();
+}
+
+// Choose a view that fits the project above ground and its text in the earth below
+function frameFocus() {
+  const h = innerHeight, sky = 39, ground = GROUND - INNER;
+  const text = info.firstElementChild.offsetHeight + 34;
+  const u = clamp((h - text) / (sky + ground), 3.1, 9);
+  const horizon = Math.max(0, (h - text - u * (sky + ground)) / 2) + u * sky;
+  goal = { x: root.clientWidth / 2, y: horizon + u * GROUND, u };
+  info.style.paddingTop = horizon + u * ground + 14 + 'px';
 }
 
 // Letters follow the curve, and flip on the lower half so they always read upright
@@ -251,12 +284,14 @@ function drawLabel(p) {
   const facing = Math.sin(p.angle + planet.angle), flip = facing > 0;
   g.save();
   g.rotate(p.angle + planet.angle + (flip ? -TAU / 4 : TAU / 4));
-  g.font = '700 8.6px Comfortaa, "Arial Rounded MT Bold", sans-serif';
+  // Small on the rim, but never under about 10.5 real pixels on phones
+  const size = mix(Math.max(6.5, 10.5 / (stage.clientWidth / (HALF * 2))), 6.5, planet.zoom);
+  g.font = `700 ${size}px Comfortaa, "Arial Rounded MT Bold", sans-serif`;
   g.textAlign = 'center'; g.textBaseline = 'middle';
   g.globalAlpha = p === planet.selected ? 1 : .94;
   const radius = 83, letters = [...p.label], widths = letters.map(c => g.measureText(c).width + .1);
   let x = -widths.reduce((a, b) => a + b) / 2;
-  g.lineJoin = 'round'; g.lineWidth = 2.6; g.strokeStyle = 'rgb(8 20 4 / .75)';
+  g.lineJoin = 'round'; g.lineWidth = mix(2.2, 1.1, planet.zoom); g.strokeStyle = 'rgb(8 20 4 / .75)';
   g.fillStyle = p === planet.selected ? '#ffd23f' : '#fff6df';
   const place = letters.map((c, i) => { const mid = x + widths[i] / 2; x += widths[i]; return [c, mid / radius * (flip ? -1 : 1)]; });
   for (const paint of ['strokeText', 'fillText']) for (const [c, a] of place) {
@@ -266,9 +301,17 @@ function drawLabel(p) {
 }
 
 function drawPlanet(time) {
+  const { rock, grass, trees } = (wide && detail) || art;
+  const zoom = planet.zoom;
   const put = (img, size) => g.drawImage(img, -size / 2, -size / 2, size, size);
-  g.setTransform(k, 0, 0, k, px / 2, px / 2);
-  g.clearRect(-HALF, -HALF, HALF * 2, HALF * 2);
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.clearRect(0, 0, canvas.width, canvas.height);
+  if (wide) {
+    const b = stage.getBoundingClientRect(), u = b.width / (HALF * 2);
+    const x = mix(b.left + b.width / 2, goal.x, zoom), y = mix(b.top + b.height / 2, goal.y - info.scrollTop, zoom);
+    const scale = mix(u, goal.u, zoom) * ratio;
+    g.setTransform(scale, 0, 0, scale, x * ratio, y * ratio);
+  } else g.setTransform(k, 0, 0, k, px / 2, px / 2);
 
   // Shadow lifts the planet off the sky
   const halo = g.createRadialGradient(0, 0, 90, 0, 0, 132);
@@ -298,10 +341,10 @@ function drawPlanet(time) {
       const s = smooth((p.growth - t.start) / .28) * t.size;
       if (s < .02) return;
       const a = p.angle + t.at * p.half;
-      at(g, a, GROUND, () => { g.rotate(Math.sin(time * 1.3 + a * 5) * .025); g.scale(s, s); put(trees[(i + j) % 3], 90); });
+      at(g, a, GROUND, () => { g.rotate(Math.sin(time * 1.3 + a * 5) * .025); g.scale(s, s); put(trees[(i + j) % 3], TREE_SIZE); });
     });
     p.lift = mix(p.lift || 0, p === planet.selected ? 1 : 0, .2);
-    at(g, p.angle, GROUND, () => { const s = 1.45 + p.lift * .22; g.scale(s, s); p.figure(g); });
+    at(g, p.angle, GROUND, () => { const s = 1.08 + p.lift * .14; g.scale(s, s); p.figure(g, p.logo); });
 
     // Seeds of energy leave the core while a plot is growing
     if (p.target - p.growth > .01) for (let n = 0; n < 4; n++) {
@@ -330,14 +373,20 @@ function drawPlanet(time) {
   projects.forEach(drawLabel);
 
   // The core rises and opens around the logo of the selected project
-  const open = smooth(planet.open), stacked = narrow.matches;
+  const open = smooth(planet.open) * (1 - zoom), stacked = narrow.matches;
   if (!stacked && open) {
     const dim = g.createRadialGradient(0, 8, 20, 0, 0, INNER - 1);
     dim.addColorStop(0, `rgb(26 4 2 / ${.94 * open})`); dim.addColorStop(.8, `rgb(26 4 2 / ${.86 * open})`); dim.addColorStop(1, 'rgb(26 4 2 / 0)');
     g.fillStyle = dim; dot(g, 0, 0, INNER - 1);
   }
+  if (zoom) {
+    // Quiet the carvings so the text reads clearly in the earth
+    const dark = g.createRadialGradient(0, 0, 0, 0, 0, INNER);
+    dark.addColorStop(0, `rgb(24 4 3 / ${.93 * zoom})`); dark.addColorStop(.94, `rgb(24 4 3 / ${.92 * zoom})`); dark.addColorStop(1, `rgb(24 4 3 / ${.5 * zoom})`);
+    g.fillStyle = dark; dot(g, 0, 0, INNER);
+  }
   g.save();
-  g.translate(0, stacked ? 0 : -23.8 * open);
+  g.translate(0, (stacked ? 0 : -23.8 * open) + 22 * zoom);
   const size = mix(1, stacked ? 1.55 : 1.12, open) * (1 + Math.sin(time * 1.7) * .02);
   g.scale(size, size);
   g.globalCompositeOperation = 'lighter';
@@ -361,7 +410,7 @@ function drawPlanet(time) {
   g.restore();
 
   // Keep the real links on top of their plots
-  const radius = canvas.clientWidth * 101 / (HALF * 2);
+  const radius = stage.clientWidth * 101 / (HALF * 2);
   for (const p of projects) p.link.style.transform = `translate(-50%, -50%) rotate(${p.angle + planet.angle + TAU / 4}rad) translateY(${-radius}px)`;
 }
 
@@ -465,7 +514,7 @@ function drawSky() {
 
   const small = w < 700, stacked = narrow.matches;
   const landscape = matchMedia('(orientation: landscape) and (max-height: 649px)').matches;
-  const sun = landscape ? [w - 12, 12, 45] : small ? [w - 12, 15, 43] : stacked ? [w - 48, 48, 84] : [w - 130, 130, 96];
+  const sun = landscape ? [w - 12, 12, 45] : small ? [w - 12, 15, 43] : stacked ? [w - 48, 48, 84] : [w - 122, 122, 84];
   const moon = landscape ? [10, h - 10, 27] : small ? [16, h - 26, 28] : stacked ? [84, h - 80, 50] : [150, h - 150, 62];
 
   // Smoky base, painted small and stretched so it stays soft
@@ -513,13 +562,13 @@ function drawSky() {
     const [color, alpha, width] = id.split('|');
     g.strokeStyle = `rgb(${color} / ${alpha})`; g.lineWidth = width; g.stroke(path);
   }
-  g.fillStyle = "rgb(24 3 10 / .20)";
+  g.fillStyle = "rgb(24 3 10 / .27)";
   g.fillRect(0, 0, w, h);
 
   drawSun(g, ...sun);
   drawMoon(g, ...moon);
   const clouds = landscape ? [] : small
-    ? [[35, 29, .6, .2, '#ff9a4d', '#c65bd0'], [w - 44, h - 92, .7, -.4, '#ffd75e', '#d24fc4']]
+    ? [[35, 29, .6, .2, '#ff9a4d', '#c65bd0'], [w - 34, h - 20, .56, -.4, '#ffd75e', '#d24fc4']]
     : stacked
       ? [[w * .16, 70, .9, -.25, '#8a5cf0', '#f08a6a'], [w * .88, h - 130, 1, -.5, '#c552e8', '#ffd75e']]
       : [[w * .7, 58, .85, .35, '#ffc35e', '#e0569c'], [w * .92, h * .6, 1.2, -.5, '#c552e8', '#ffd75e'], [w * .24, h - 86, .9, .4, '#6a55f0', '#d9a07a']];
@@ -554,12 +603,14 @@ function tick(now) {
     // No animation: jump straight to where things are heading
     planet.open = planet.selected ? 1 : 0;
     planet.spin = 0;
+    if (flight) fly(1);
     for (const p of projects) { p.growth = p.target; p.lift = p === planet.selected ? 1 : 0; }
   } else {
     clock += dt;
     planet.open += clamp((planet.selected ? 1 : 0) - planet.open, -dt * 4, dt * 4);
     for (const p of projects) p.growth += clamp(p.target - p.growth, 0, dt * .55);
-    if (!planet.dragging) {
+    if (flight) fly(dt / flight.time);
+    else if (!planet.dragging && !planet.focus) {
       // Drifts on its own, and holds still while a project is open
       planet.spin += ((planet.selected ? 0 : .035) - planet.spin) * Math.min(1, dt * (planet.selected ? 5 : 1.4));
       planet.angle += planet.spin * dt;
@@ -605,25 +656,110 @@ function action(text, href) {
   return a;
 }
 
+/* Visiting a project: the planet turns it to the top while the camera comes down to it.
+   The address holds the current project, so Back zooms out and each project has its own link. */
+let visited = false, returnTo = null;
+const ease = t => { t = clamp(t); return t * t * t * (t * (6 * t - 15) + 10); };
+
 function showProject(p) {
-  p.target = 1;
-  dirty = true;
-  const list = document.createElement('button');
-  list.className = 'back';
-  list.textContent = '← All projects';
-  list.onclick = showList;
-  const links = [];
-  if (p.link.dataset.figure === 'waymo') {
-    links.push(action('Try the calculator', p.link.href),
-      action('View source', 'https://github.com/KritishAlli/interactive-waymo-map'));
-  } else if (p.link.dataset.figure === 'circles') {
-    links.push(action('Open Circles', p.link.href));
-  } else {
-    links.push(action(p.link.dataset.figure === 'more' ? 'Browse GitHub' : 'View source', p.link.href));
-  }
-  showPanel(p.link.querySelector('strong').textContent,
-    p.link.nextElementSibling.content.cloneNode(true), ...links, list);
+  returnTo = panel.open ? document.getElementById('browse') : p.link;
+  panel.close();
+  if (location.hash === '#' + p.slug) return followAddress();
+  visited = true;
+  location.hash = p.slug;
 }
+
+function leaveProject() {
+  if (visited) { visited = false; return history.back(); }
+  history.replaceState(null, '', location.pathname + location.search);
+  followAddress();
+}
+
+function followAddress() {
+  const p = projects.find(q => '#' + q.slug === location.hash) || null;
+  if (p === planet.focus) return;
+  if (p) enter(p); else zoomOut();
+}
+
+function enter(p) {
+  panel.close();
+  select(p);
+  planet.focus = p;
+  planet.dragging = false;
+
+  const heading = document.createElement('h2');
+  heading.id = 'info-title';
+  heading.tabIndex = -1;
+  heading.textContent = p.link.querySelector('strong').textContent;
+  const links = document.createElement('p');
+  if (p.slug === 'waymo') {
+    links.append(action('Try the calculator', p.link.href),
+      action('View source', 'https://github.com/KritishAlli/interactive-waymo-map'));
+  } else {
+    links.append(action({ circles: 'Open Circles', more: 'Browse GitHub' }[p.slug] || 'View source', p.link.href));
+  }
+  const back = document.createElement('button');
+  back.className = 'back';
+  back.textContent = '← Back to the planet';
+  back.onclick = leaveProject;
+  info.firstElementChild.replaceChildren(heading, p.link.nextElementSibling.content.cloneNode(true), links, back);
+  info.classList.remove('arrived');
+  info.hidden = false;
+  info.scrollTop = 0;
+
+  // Keep the scrollbar's space, so locking the page doesn't shift it
+  root.classList.toggle('gutter', innerWidth > root.clientWidth);
+  root.classList.add('zoomed');
+  for (const el of document.querySelectorAll('header, main, footer')) el.inert = true;
+  wide = true;
+  fitCanvas();
+
+  const turn = -TAU / 4 - p.angle - planet.angle, nearest = Math.atan2(Math.sin(turn), Math.cos(turn));
+  flight = { t: 0, time: 1.35 + Math.abs(nearest) * .25, from: planet.zoom, to: 1, start: planet.angle, turn: nearest };
+  dirty = true;
+}
+
+function zoomOut() {
+  info.classList.remove('arrived');
+  planet.focus = null;
+  flight = { t: 0, time: 1.15, from: planet.zoom, to: 0, start: planet.angle, turn: 0 };
+  root.classList.remove('zoomed');
+  dirty = true;
+}
+
+function fly(step) {
+  const f = flight;
+  f.t = Math.min(1, f.t + step);
+  planet.angle = f.start + f.turn * ease(f.t / .8);
+  planet.zoom = mix(f.from, f.to, ease(f.to ? (f.t - .12) / .88 : f.t));
+  const x = root.clientWidth / 2, y = scrollY + innerHeight / 2;
+  sky.style.transformOrigin = `${x}px ${y}px`;
+  sky.style.transform = planet.zoom ? `scale(${1 + planet.zoom * .22})` : '';
+  if (f.to && f.t > .74 && !info.classList.contains('arrived')) {
+    info.classList.add('arrived');
+    document.getElementById('info-title').focus({ preventScroll: true });
+  }
+  if (f.t < 1) return;
+  flight = null;
+  planet.spin = 0;
+  if (f.to) return;
+  wide = false;
+  info.hidden = true;
+  root.classList.remove('gutter');
+  for (const el of document.querySelectorAll('header, main, footer')) el.inert = false;
+  fitCanvas();
+  returnTo?.focus({ preventScroll: true });
+  returnTo = null;
+  if (matchMedia('(hover: hover)').matches) closing = setTimeout(() => {
+    if (!planet.focus && !stage.matches(':hover') && !stage.querySelector(':focus-visible')) select(null);
+  }, 900);
+}
+
+const sky = document.getElementById('sky');
+addEventListener('hashchange', followAddress);
+addEventListener('keydown', e => { if (e.key === 'Escape' && planet.focus && !panel.open) leaveProject(); });
+info.addEventListener('click', e => { if (e.target === info) leaveProject(); });
+info.addEventListener('scroll', () => { dirty = true; });
 
 document.getElementById('browse').onclick = showList;
 document.getElementById('build').onclick = () =>
@@ -652,8 +788,8 @@ for (const p of projects) {
   });
 }
 core.addEventListener('pointerenter', () => clearTimeout(closing));
-stage.addEventListener('pointerleave', e => { if (!panel.open && e.pointerType === 'mouse') closing = setTimeout(select, 350, null); });
-document.getElementById('projects').addEventListener('focusout', e => { if (!stage.contains(e.relatedTarget)) select(null); });
+stage.addEventListener('pointerleave', e => { if (!panel.open && !planet.focus && !flight && e.pointerType === 'mouse') closing = setTimeout(select, 350, null); });
+document.getElementById('projects').addEventListener('focusout', e => { if (!planet.focus && !stage.contains(e.relatedTarget)) select(null); });
 
 // Drag to spin
 let grab = null;
@@ -695,7 +831,8 @@ stage.addEventListener('click', e => {
 function setPaused(value) {
   paused = value;
   dirty = true;
-  motion.textContent = paused ? 'Play motion' : 'Pause motion';
+  motion.classList.toggle('paused', paused);
+  motion.querySelector('span').textContent = paused ? 'Play motion' : 'Pause motion';
 }
 motion.hidden = false;
 motion.addEventListener('click', () => setPaused(!paused));
@@ -705,9 +842,13 @@ document.documentElement.classList.add('live');
 const layout = () => { resizePlanet(); drawSky(); dirty = true; };
 let resizing;
 const settle = new ResizeObserver(() => { clearTimeout(resizing); resizing = setTimeout(layout, 120); });
+// A phone's address bar changes the window without resizing the page
+addEventListener('resize', () => { if (wide) { fitCanvas(); dirty = true; } });
 settle.observe(document.body);
 settle.observe(stage);
 layout();
 document.fonts.load('700 9px Comfortaa').then(() => { dirty = true; });
 setPaused(paused);
 requestAnimationFrame(tick);
+paintDetail();
+followAddress();

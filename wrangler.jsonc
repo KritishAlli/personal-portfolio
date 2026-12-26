@@ -1,0 +1,12 @@
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "kritish-dev",
+  "compatibility_date": "2026-12-01",
+  // Static files only. .assetsignore lists what stays off the site.
+  "assets": { "directory": "." },
+  // Cloudflare creates the DNS records and certificates for these
+  "routes": [
+    { "pattern": "kritish.dev", "custom_domain": true },
+    { "pattern": "www.kritish.dev", "custom_domain": true }
+  ]
+}
