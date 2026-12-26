@@ -222,7 +222,7 @@ const projects = [...document.querySelectorAll('#projects a')].map((link, i, all
   trees: [{ at: -.62, start: [.02, .4][i % 2], size: 1.05 }, { at: .62, start: [.45, .05][i % 2], size: .95 }, { at: 1, start: .72, size: .8 }],
 }));
 // zoom runs from 0 (the whole planet) to 1 (standing on the focused project's plot)
-const planet = { angle: 0, spin: 0, open: 0, zoom: 0, selected: null, focus: null, dragging: false };
+const planet = { angle: 0, spin: 0, open: 0, zoom: 0, selected: null, focus: null, dragging: false, bloom: 0, bloomFrom: 0 };
 const info = document.getElementById('info');
 const root = document.documentElement;
 const g = canvas.getContext('2d');
@@ -300,6 +300,42 @@ function drawLabel(p) {
   g.restore();
 }
 
+// One last growth once all the ground is green: wildflowers open and the smallest trees fill out
+const BLOSSOM = new Path2D();
+for (let i = 0; i < 5; i++) {
+  const x = Math.cos(i / 5 * TAU) * 1.15, y = Math.sin(i / 5 * TAU) * 1.15;
+  BLOSSOM.moveTo(x + .95, y); BLOSSOM.arc(x, y, .95, 0, TAU);
+}
+const wildflowers = (() => {
+  const rand = rng(8), n = 44, colors = ['#ff8adf', '#ffe45c', '#8fd8ff', '#fff6df'];
+  return Array.from({ length: n }, (_, i) => ({
+    angle: (i + rand() * .8) / n * TAU,
+    // Near either edge of the grass, clear of the names
+    radius: rand() < .25 ? mix(70, 75, rand()) : mix(90, 97, rand()),
+    size: mix(.7, 1.2, rand()),
+    color: colors[Math.floor(rand() * colors.length)],
+  }));
+})();
+
+// The growth spreads both ways around the planet from the last plot to turn green
+function bloomAt(angle) {
+  const turn = angle - planet.bloomFrom, away = Math.abs(Math.atan2(Math.sin(turn), Math.cos(turn))) / Math.PI;
+  return clamp((planet.bloom - away * .7) / .3);
+}
+
+function drawWildflowers(g) {
+  for (const f of wildflowers) {
+    const t = bloomAt(f.angle);
+    if (!t) continue;
+    const s = f.size * (1 + 2.7 * (t - 1) ** 3 + 1.7 * (t - 1) ** 2); // overshoots a little, then settles
+    at(g, f.angle, f.radius, () => {
+      g.scale(s, s);
+      g.fillStyle = f.color; g.fill(BLOSSOM);
+      g.fillStyle = '#7a2a00'; dot(g, 0, 0, .75);
+    });
+  }
+}
+
 function drawPlanet(time) {
   const { rock, grass, trees } = (wide && detail) || art;
   const zoom = planet.zoom;
@@ -335,12 +371,13 @@ function drawPlanet(time) {
   g.clip();
   put(grass, HALF * 2);
   g.restore();
+  if (planet.bloom) drawWildflowers(g);
 
   projects.forEach((p, i) => {
     p.trees.forEach((t, j) => {
-      const s = smooth((p.growth - t.start) / .28) * t.size;
-      if (s < .02) return;
       const a = p.angle + t.at * p.half;
+      const s = smooth((p.growth - t.start) / .28) * mix(t.size, Math.max(1, t.size), smooth(bloomAt(a)));
+      if (s < .02) return;
       at(g, a, GROUND, () => { g.rotate(Math.sin(time * 1.3 + a * 5) * .025); g.scale(s, s); put(trees[(i + j) % 3], TREE_SIZE); });
     });
     p.lift = mix(p.lift || 0, p === planet.selected ? 1 : 0, .2);
@@ -586,6 +623,7 @@ function select(p) {
   dirty = true;
   core.classList.toggle('open', !!p);
   if (!p) return;
+  if (p.target < 1) planet.bloomFrom = p.angle;
   p.target = 1;
 
   core.querySelector('img').src = p.logo.src;
@@ -616,6 +654,8 @@ function tick(now) {
       planet.angle += planet.spin * dt;
     }
   }
+  // Wait for the whole planet to be in view, so the last growth isn't missed
+  if (planet.bloom < 1 && !planet.focus && !flight && projects.every(p => p.growth >= 1)) planet.bloom = paused ? 1 : Math.min(1, planet.bloom + dt / 2.4);
   drawPlanet(clock);
 }
 
@@ -632,21 +672,33 @@ function showPanel(heading, ...nodes) {
   panel.querySelector('button').focus({ preventScroll: true });
 }
 
-function showList() {
-  const rows = projects.map(p => {
-    const row = document.createElement('button');
-    row.className = 'row';
+// The project list folds out under its button, and each row goes straight to the project
+const browse = document.getElementById('browse');
+const list = document.getElementById('list');
+
+function toggleList(open) {
+  browse.setAttribute('aria-expanded', open);
+  list.classList.toggle('open', open);
+}
+
+function buildList() {
+  list.firstElementChild.append(...projects.map(p => {
+    const item = document.createElement('li'), row = document.createElement('a');
     const image = p.logo.cloneNode();
     image.alt = '';
-    const label = document.createElement('span');
-    const summary = document.createElement('small');
-    summary.textContent = p.link.querySelector('span').textContent;
-    label.append(p.link.querySelector('strong').cloneNode(true), summary);
-    row.append(image, label);
-    row.onclick = () => showProject(p);
-    return row;
+    row.href = p.link.href;
+    row.append(image, p.link.querySelector('strong').textContent);
+    item.append(row);
+    return item;
+  }));
+  browse.onclick = () => toggleList(!list.classList.contains('open'));
+  // On small screens it covers the planet, so a tap elsewhere folds it away
+  addEventListener('pointerdown', e => { if (narrow.matches && !browse.contains(e.target) && !list.contains(e.target)) toggleList(false); });
+  document.querySelector('header').addEventListener('keydown', e => {
+    if (e.key !== 'Escape' || !list.classList.contains('open')) return;
+    toggleList(false);
+    browse.focus();
   });
-  showPanel('Projects', ...rows);
 }
 
 function action(text, href) {
@@ -662,8 +714,7 @@ let visited = false, returnTo = null;
 const ease = t => { t = clamp(t); return t * t * t * (t * (6 * t - 15) + 10); };
 
 function showProject(p) {
-  returnTo = panel.open ? document.getElementById('browse') : p.link;
-  panel.close();
+  returnTo = p.link;
   if (location.hash === '#' + p.slug) return followAddress();
   visited = true;
   location.hash = p.slug;
@@ -761,7 +812,7 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && planet.focus && !pa
 info.addEventListener('click', e => { if (e.target === info) leaveProject(); });
 info.addEventListener('scroll', () => { dirty = true; });
 
-document.getElementById('browse').onclick = showList;
+buildList();
 document.getElementById('build').onclick = () =>
   showPanel('How I built this planet', document.getElementById('story').content.cloneNode(true));
 for (const id of ['browse', 'build', 'hint']) document.getElementById(id).hidden = false;
