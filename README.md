@@ -8,6 +8,10 @@ Run it locally:
 python3 -m http.server 8000
 ```
 
+## Deploying
+
+Cloudflare Workers Builds publishes `main` to [kritish.dev](https://kritish.dev) on every push. The settings are in `wrangler.jsonc`, and `.assetsignore` lists the files kept off the site.
+
 ## Adding a project
 
 Copy an `<li>` in `index.html` and set:
