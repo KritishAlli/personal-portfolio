@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <g id="hound" stroke="#301855" stroke-width="2" stroke-linejoin="round">
+      <path fill="currentColor" d="M-11-17l7 7h8l7-7-1 18-7 14h-6l-7-14Z"/>
+      <path fill="#301855" d="M-7-4l5 3-3 2Zm14 0L2-1l3 2ZM-2 10h4l-2 2Z"/>
+    </g>
+  </defs>
+  <circle cx="32" cy="32" r="32" fill="#43246e"/>
+  <path fill="#905cc6" d="M32 6l21 9v16Q53 46 32 58 11 46 11 31V15Z"/>
+  <g color="#d7b6ff">
+    <use href="#hound" transform="translate(16 34) rotate(-14) scale(.84)"/>
+    <use href="#hound" transform="translate(48 34) rotate(14) scale(.84)"/>
+    <use href="#hound" color="#ffdd83" transform="translate(32 31) scale(1.17)"/>
+  </g>
+</svg>
