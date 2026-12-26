@@ -222,7 +222,7 @@ const projects = [...document.querySelectorAll('#projects a')].map((link, i, all
   trees: [{ at: -.62, start: [.02, .4][i % 2], size: 1.05 }, { at: .62, start: [.45, .05][i % 2], size: .95 }, { at: 1, start: .72, size: .8 }],
 }));
 // zoom runs from 0 (the whole planet) to 1 (standing on the focused project's plot)
-const planet = { angle: 0, spin: 0, open: 0, zoom: 0, selected: null, focus: null, dragging: false, bloom: 0, bloomFrom: 0 };
+const planet = { angle: 0, spin: 0, open: 0, zoom: 0, selected: null, focus: null, dragging: false, turning: 0, bloom: 0, bloomFrom: 0 };
 const info = document.getElementById('info');
 const root = document.documentElement;
 const g = canvas.getContext('2d');
@@ -650,7 +650,8 @@ function tick(now) {
     if (flight) fly(dt / flight.time);
     else if (!planet.dragging && !planet.focus) {
       // Drifts on its own, and holds still while a project is open
-      planet.spin += ((planet.selected ? 0 : .035) - planet.spin) * Math.min(1, dt * (planet.selected ? 5 : 1.4));
+      if (planet.turning) planet.spin += (planet.turning * 1.8 - planet.spin) * Math.min(1, dt * 5);
+      else planet.spin += ((planet.selected ? 0 : .035) - planet.spin) * Math.min(1, dt * (planet.selected ? 5 : 1.4));
       planet.angle += planet.spin * dt;
     }
   }
@@ -826,7 +827,7 @@ core.addEventListener('click', () => { if (planet.selected) showProject(planet.s
 for (const p of projects) {
   p.link.setAttribute('aria-haspopup', 'dialog');
   p.link.draggable = false;
-  p.link.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && !planet.dragging) select(p); });
+  p.link.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && !planet.dragging && !planet.turning) select(p); });
   p.link.addEventListener('focus', () => { if (p.link.matches(':focus-visible')) select(p); });
   // On touch, the first tap shows the logo and the second opens the project
   p.link.addEventListener('click', e => {
@@ -879,7 +880,26 @@ stage.addEventListener('click', e => {
   if (dragged) { e.preventDefault(); e.stopPropagation(); } else if (!e.target.closest('a, button')) select(null);
 }, true);
 
+// Left and right arrows turn it too: a tap gives it a nudge, holding keeps it turning
+const TURNS = { ArrowLeft: -1, ArrowRight: 1 };
+addEventListener('keydown', e => {
+  const turn = TURNS[e.key];
+  if (!turn || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || panel.open || planet.focus || flight || planet.dragging) return;
+  e.preventDefault();
+  if (planet.selected) select(null);
+  if (paused) planet.angle += turn * .15;
+  else {
+    if (planet.turning !== turn) planet.spin = turn * 1.1;
+    planet.turning = turn;
+  }
+  dirty = true;
+});
+// Mac browsers skip an arrow's keyup while Command is held, so letting go of Command stops it as well
+addEventListener('keyup', e => { if (TURNS[e.key] === planet.turning || e.key === 'Meta') planet.turning = 0; });
+addEventListener('blur', () => { planet.turning = 0; });
+
 function setPaused(value) {
+  planet.turning = 0;
   paused = value;
   dirty = true;
   motion.classList.toggle('paused', paused);
