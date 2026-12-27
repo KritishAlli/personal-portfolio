@@ -692,6 +692,9 @@ function buildList() {
     item.append(row);
     return item;
   }));
+  // Starts unfolded, without animating, wherever it has its own space beside the planet
+  toggleList(!narrow.matches);
+  for (const animation of list.getAnimations()) animation.finish();
   browse.onclick = () => toggleList(!list.classList.contains('open'));
   // On small screens it covers the planet, so a tap elsewhere folds it away
   addEventListener('pointerdown', e => { if (narrow.matches && !browse.contains(e.target) && !list.contains(e.target)) toggleList(false); });
