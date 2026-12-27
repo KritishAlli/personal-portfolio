@@ -835,7 +835,7 @@ for (const p of projects) {
     e.preventDefault();
     if (e.detail && (e.pointerType === 'touch' || matchMedia('(hover: none)').matches) && planet.selected !== p) {
       select(p);
-      core.querySelector('.text').scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      if (!root.classList.contains('locked')) core.querySelector('.text').scrollIntoView({ block: 'nearest', inline: 'nearest' });
     } else showProject(p);
   });
 }
@@ -910,13 +910,27 @@ motion.addEventListener('click', () => setPaused(!paused));
 still.addEventListener('change', e => setPaused(e.matches));
 
 document.documentElement.classList.add('live');
-const layout = () => { resizePlanet(); drawSky(); dirty = true; };
+// On touch screens the page holds still, so every drag turns the planet. The planet takes the room
+// the text leaves. If that would be too little (tiny screens, very large text), the page scrolls as usual.
+const touch = matchMedia('(pointer: coarse)');
+const sideways = matchMedia('(orientation: landscape) and (max-height: 649px)');
+function holdStill() {
+  root.classList.toggle('locked', touch.matches);
+  if (!touch.matches || !narrow.matches) return;
+  const text = document.querySelector('header').offsetHeight + document.querySelector('footer').offsetHeight;
+  root.style.setProperty('--text', text + 'px');
+  const fits = sideways.matches ? text <= innerHeight : stage.clientWidth >= 190;
+  root.classList.toggle('locked', fits);
+  if (fits) scrollTo(0, 0);
+}
+const layout = () => { holdStill(); resizePlanet(); drawSky(); dirty = true; };
 let resizing;
 const settle = new ResizeObserver(() => { clearTimeout(resizing); resizing = setTimeout(layout, 120); });
 // A phone's address bar changes the window without resizing the page
 addEventListener('resize', () => { if (wide) { fitCanvas(); dirty = true; } });
 settle.observe(document.body);
 settle.observe(stage);
+for (const el of document.querySelectorAll('header, footer')) settle.observe(el);
 layout();
 document.fonts.load('700 9px Comfortaa').then(() => { dirty = true; });
 setPaused(paused);
